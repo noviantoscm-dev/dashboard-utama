@@ -451,7 +451,10 @@
     align-items:center;
     justify-content:center;
     overflow:hidden;
-    background: radial-gradient(circle at 28% 22%, #4a2a72 0%, #2B1A45 45%, #1c1130 100%);
+    background:
+      radial-gradient(ellipse 60% 50% at 16% 10%, rgba(124,46,158,.55) 0%, transparent 62%),
+      radial-gradient(ellipse 55% 55% at 90% 94%, rgba(200,116,217,.36) 0%, transparent 62%),
+      radial-gradient(ellipse 80% 70% at 50% 50%, #3a2260 0%, #2B1A45 55%, #1a0f2d 100%);
     opacity:1;
     transition: opacity .5s ease;
   }
@@ -459,47 +462,97 @@
     opacity:0;
     pointer-events:none;
   }
+  .ls-grid{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background-image:
+      linear-gradient(rgba(232,212,247,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,212,247,.055) 1px, transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 0%, transparent 72%);
+    mask-image: radial-gradient(ellipse at center, #000 0%, transparent 72%);
+  }
   .ls-glow{
     position:absolute;
     border-radius:50%;
     filter: blur(90px);
-    opacity:0.5;
+    opacity:.5;
     animation: ls-float 11s ease-in-out infinite;
     pointer-events:none;
   }
-  .ls-glow.g1{ width:420px; height:420px; background:#7C2E9E; top:-110px; left:-110px; }
-  .ls-glow.g2{ width:380px; height:380px; background:#C874D9; bottom:-130px; right:-90px; animation-delay:3.5s; }
+  .ls-glow.g1{ width:460px; height:460px; background:#7C2E9E; top:-130px; left:-120px; }
+  .ls-glow.g2{ width:420px; height:420px; background:#C874D9; bottom:-150px; right:-100px; animation-delay:3.5s; }
   @keyframes ls-float{
-    0%,100%{ transform: translate(0,0) scale(1); }
-    50%{ transform: translate(26px,-18px) scale(1.08); }
+    0%,100%{ transform: translate3d(0,0,0) scale(1); }
+    50%{ transform: translate3d(26px,-18px,0) scale(1.08); }
   }
-  .ls-sweep{
+  .ls-arcs{
     position:absolute;
-    top:-50%;
-    left:-50%;
-    width:200%;
-    height:200%;
-    background: conic-gradient(from 0deg, transparent 0deg, rgba(200,116,217,0.09) 55deg, transparent 130deg);
-    animation: ls-sweep-rotate 16s linear infinite;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    animation: ls-arcs-drift 18s ease-in-out infinite alternate;
+  }
+  @keyframes ls-arcs-drift{
+    from{ transform: translate3d(-1.5%,0,0); }
+    to{ transform: translate3d(1.5%,-1%,0); }
+  }
+  .ls-beam{
+    position:absolute;
+    top:-20%;
+    bottom:-20%;
+    left:0;
+    width:34%;
+    background: linear-gradient(100deg, transparent 0%, rgba(232,180,245,.06) 50%, transparent 100%);
+    transform: translateX(-130%) skewX(-18deg);
+    animation: ls-beam 8s ease-in-out infinite;
     pointer-events:none;
   }
-  @keyframes ls-sweep-rotate{
-    from{ transform: rotate(0deg); }
-    to{ transform: rotate(360deg); }
+  @keyframes ls-beam{
+    0%{ transform: translateX(-130%) skewX(-18deg); }
+    60%,100%{ transform: translateX(380%) skewX(-18deg); }
   }
-  .ls-illustration{
+  .ls-dots{ position:absolute; inset:0; pointer-events:none; }
+  .ls-dots span{
     position:absolute;
-    top:50%;
-    transform:translateY(-50%);
-    opacity:0.13;
+    bottom:-12px;
+    left:var(--x);
+    width:var(--s);
+    height:var(--s);
+    border-radius:50%;
+    background: rgba(240,174,234,.75);
+    box-shadow: 0 0 8px rgba(200,116,217,.8);
+    opacity:0;
+    animation: ls-rise var(--d) linear infinite;
+    animation-delay: var(--l);
+  }
+  @keyframes ls-rise{
+    0%{ transform: translate3d(0,0,0); opacity:0; }
+    10%{ opacity:.75; }
+    90%{ opacity:.45; }
+    100%{ transform: translate3d(0,-105vh,0); opacity:0; }
+  }
+  .ls-scene{
+    position:absolute;
+    bottom:0;
+    width:clamp(240px, 31vw, 600px);
+    opacity:.14;
     pointer-events:none;
   }
-  .ls-illustration.left{ left:1%; }
-  .ls-illustration.right{ right:1%; }
-  .ls-illustration svg{ width:170px; height:auto; display:block; }
-  @media (max-width: 900px){
-    .ls-illustration{ display:none; }
+  .ls-scene svg{ width:100%; height:auto; display:block; }
+  .ls-scene.left{
+    left:0;
+    -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 45%, transparent 100%);
   }
+  .ls-scene.right{
+    right:0;
+    -webkit-mask-image: linear-gradient(270deg, #000 45%, transparent 100%);
+    mask-image: linear-gradient(270deg, #000 45%, transparent 100%);
+  }
+
   .ls-content{
     position:relative;
     z-index:2;
@@ -507,160 +560,288 @@
     flex-direction:column;
     align-items:center;
     text-align:center;
-    max-width:min(760px,92vw);
-    animation: ls-fade-in .8s ease both;
+    max-width:min(980px, 94vw);
+    padding:0 16px;
+    margin-top:-4vh;
   }
-  @keyframes ls-fade-in{
-    from{ opacity:0; transform:translateY(14px); }
-    to{ opacity:1; transform:translateY(0); }
+  .ls-content > *{ animation: ls-in .8s cubic-bezier(.2,.7,.2,1) both; }
+  .ls-content > *:nth-child(1){ animation-delay:.05s; }
+  .ls-content > *:nth-child(2){ animation-delay:.15s; }
+  .ls-content > *:nth-child(3){ animation-delay:.25s; }
+  .ls-content > *:nth-child(4){ animation-delay:.32s; }
+  .ls-content > *:nth-child(5){ animation-delay:.42s; }
+  .ls-content > *:nth-child(6){ animation-delay:.52s; }
+  @keyframes ls-in{
+    from{ opacity:0; transform: translate3d(0,16px,0); }
+    to{ opacity:1; transform: none; }
   }
   .ls-logo{
-    height:50px;
+    height:clamp(52px, 6.5vw, 96px);
     width:auto;
     object-fit:contain;
-    margin-bottom:22px;
-    filter: drop-shadow(0 0 18px rgba(200,116,217,0.45));
+    margin-bottom:clamp(18px, 3vh, 32px);
+    filter: drop-shadow(0 0 22px rgba(200,116,217,.5));
   }
   .ls-title{
-    margin:0 0 10px;
-    font-size:clamp(13px,2.6vw,28px);
+    margin:0;
+    font-size:clamp(13px, 2.9vw, 44px);
     font-weight:700;
-    letter-spacing:0.03em;
+    letter-spacing:0.06em;
     color:#FFFFFF;
     text-transform:uppercase;
-    line-height:1.3;
+    line-height:1.25;
     white-space:nowrap;
+    text-shadow: 0 0 28px rgba(200,116,217,.35);
   }
   .ls-title .grad{
-    background: linear-gradient(90deg,#C874D9,#F0AEEA);
+    background: linear-gradient(90deg,#C874D9,#F6C9F2,#C874D9);
+    background-size:200% 100%;
     -webkit-background-clip:text;
     background-clip:text;
     color:transparent;
+    text-shadow:none;
+    animation: ls-shine 3.2s linear infinite;
+  }
+  @keyframes ls-shine{ to{ background-position:-200% 0; } }
+  .ls-rule{
+    width:clamp(90px, 9vw, 150px);
+    height:2px;
+    margin:clamp(12px, 2vh, 20px) 0;
+    border-radius:2px;
+    background: linear-gradient(90deg, transparent, #C874D9, transparent);
+    box-shadow: 0 0 12px rgba(200,116,217,.7);
   }
   .ls-subtitle{
-    margin:0 0 30px;
-    font-size:12.5px;
-    letter-spacing:0.06em;
+    margin:0 0 clamp(28px, 5.5vh, 60px);
+    font-size:clamp(11px, 1.05vw, 15px);
+    letter-spacing:0.14em;
     color:#D9C4EE;
   }
   .ls-spinner{
-    width:54px;
-    height:54px;
+    --sp: clamp(60px, 5.4vw, 96px);
+    position:relative;
+    width:var(--sp);
+    height:var(--sp);
+    margin-bottom:clamp(22px, 4vh, 40px);
+  }
+  .ls-spinner::before{
+    content:"";
+    position:absolute;
+    inset:0;
     border-radius:50%;
-    border:3px solid rgba(200,116,217,0.18);
+    background: conic-gradient(from 0deg, rgba(200,116,217,0) 0%, rgba(200,116,217,.15) 35%, #F0AEEA 100%);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+    filter: drop-shadow(0 0 8px rgba(200,116,217,.85));
+    animation: ls-spin 1.1s linear infinite;
+  }
+  .ls-spinner::after{
+    content:"";
+    position:absolute;
+    inset:16%;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,.12);
     border-top-color:#C874D9;
-    box-shadow:0 0 20px rgba(200,116,217,0.35);
-    animation: ls-spin .9s linear infinite;
-    margin-bottom:18px;
+    border-left-color:rgba(200,116,217,.45);
+    animation: ls-spin 1.7s linear infinite reverse;
+  }
+  .ls-core{
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:8px;
+    height:8px;
+    margin:-4px 0 0 -4px;
+    border-radius:50%;
+    background:#F0AEEA;
+    box-shadow: 0 0 14px 3px rgba(200,116,217,.8);
+    animation: ls-pulse 1.4s ease-in-out infinite;
   }
   @keyframes ls-spin{ to{ transform: rotate(360deg); } }
-  .ls-text{
-    margin:0 0 22px;
-    font-size:12.5px;
-    color:#B79BD4;
+  @keyframes ls-pulse{ 50%{ transform: scale(1.6); opacity:.55; } }
+  .ls-progress{
+    width:clamp(260px, 28vw, 440px);
   }
-  .ls-progress-wrap{
-    width:min(300px,72vw);
+  .ls-progress-head{
     display:flex;
-    align-items:center;
-    gap:10px;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:10px;
   }
-  .ls-progress-track{
-    flex:1;
-    height:8px;
-    border-radius:999px;
-    background: rgba(255,255,255,0.08);
-    border:1px solid rgba(200,116,217,0.35);
-    overflow:hidden;
-  }
-  .ls-progress-bar{
-    height:100%;
-    width:0%;
-    border-radius:999px;
-    background: linear-gradient(90deg,#7C2E9E,#C874D9);
-    transition: width .25s ease;
-    box-shadow:0 0 10px rgba(200,116,217,0.6);
+  .ls-text{
+    font-size:clamp(11.5px, .95vw, 14px);
+    letter-spacing:.04em;
+    color:#C9B0E3;
   }
   .ls-progress-pct{
     font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    color:#F1EAFB;
-    min-width:34px;
-    text-align:right;
+    font-size:clamp(12px, 1vw, 15px);
+    font-weight:500;
+    font-variant-numeric: tabular-nums;
+    color:#FFFFFF;
   }
+  .ls-progress-track{
+    position:relative;
+    height:10px;
+    border-radius:999px;
+    background: rgba(255,255,255,.07);
+    border:1px solid rgba(200,116,217,.45);
+    overflow:hidden;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,.35);
+  }
+  .ls-progress-bar{
+    position:relative;
+    height:100%;
+    width:0%;
+    border-radius:999px;
+    background: linear-gradient(90deg,#7C2E9E,#C874D9,#F08CE0);
+    transition: width .3s ease;
+    box-shadow: 0 0 12px rgba(200,116,217,.7);
+    overflow:hidden;
+  }
+  .ls-progress-bar::after{
+    content:"";
+    position:absolute;
+    top:0;
+    bottom:0;
+    left:0;
+    width:45%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent);
+    transform: translateX(-120%);
+    animation: ls-shimmer 1.6s ease-in-out infinite;
+  }
+  @keyframes ls-shimmer{ to{ transform: translateX(320%); } }
   .ls-footer{
     position:absolute;
-    bottom:26px;
+    bottom:clamp(14px, 3vh, 30px);
     left:0;
     right:0;
     text-align:center;
     z-index:2;
   }
+  .ls-footer::before{
+    content:"";
+    display:block;
+    width:70px;
+    height:1px;
+    margin:0 auto 12px;
+    background: linear-gradient(90deg, transparent, rgba(200,116,217,.8), transparent);
+  }
   .ls-footer-title{
-    font-size:10.5px;
-    letter-spacing:0.14em;
-    color:#D9C4EE;
+    font-size:clamp(10px, .85vw, 13px);
+    letter-spacing:.22em;
+    color:#E4D3F5;
     text-transform:uppercase;
     font-weight:600;
   }
   .ls-footer-sub{
-    margin-top:4px;
-    font-size:11px;
+    margin-top:5px;
+    font-size:clamp(10.5px, .9vw, 13px);
     font-style:italic;
     font-weight:300;
     color:#B79BD4;
   }
-  @media (max-width: 480px){
-    .ls-logo{ height:38px; margin-bottom:16px; }
-    .ls-footer{ bottom:14px; }
+  @media (max-width: 700px){
+    .ls-scene{ display:none; }
+    .ls-grid{ background-size:44px 44px; }
+    .ls-content{ margin-top:0; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .ls-glow, .ls-arcs, .ls-beam, .ls-dots span, .ls-title .grad, .ls-progress-bar::after{ animation:none; }
   }
 </style>
 </head>
 <body>
 
   <div id="loadingScreen">
+    <div class="ls-grid"></div>
     <div class="ls-glow g1"></div>
     <div class="ls-glow g2"></div>
-    <div class="ls-sweep"></div>
-    <div class="ls-illustration left" aria-hidden="true">
-      <svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#E8D4F7" stroke-width="2.5">
-        <rect x="20" y="20" width="160" height="220" rx="4"></rect>
-        <line x1="20" y1="80" x2="180" y2="80"></line>
-        <line x1="20" y1="140" x2="180" y2="140"></line>
-        <line x1="20" y1="200" x2="180" y2="200"></line>
-        <line x1="60" y1="20" x2="60" y2="240"></line>
-        <line x1="140" y1="20" x2="140" y2="240"></line>
-        <rect x="30" y="30" width="24" height="40" rx="2"></rect>
-        <rect x="70" y="90" width="24" height="40" rx="2"></rect>
-        <rect x="150" y="150" width="24" height="40" rx="2"></rect>
-        <rect x="90" y="210" width="24" height="24" rx="2"></rect>
+    <svg class="ls-arcs" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="lsArc" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#C874D9" stop-opacity="0"></stop>
+          <stop offset="0.5" stop-color="#E8B6F5" stop-opacity="0.55"></stop>
+          <stop offset="1" stop-color="#C874D9" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+      <path d="M-100 760 C 300 520, 900 980, 1700 420" stroke="url(#lsArc)" stroke-width="2"></path>
+      <path d="M-100 830 C 400 610, 1000 1010, 1700 530" stroke="url(#lsArc)" stroke-width="1.2" opacity="0.6"></path>
+      <path d="M-100 140 C 500 -60, 1100 330, 1700 60" stroke="url(#lsArc)" stroke-width="1.5" opacity="0.5"></path>
+    </svg>
+    <div class="ls-beam"></div>
+    <div class="ls-dots" aria-hidden="true">
+      <span style="--x:6%;--s:3px;--d:15s;--l:-3s"></span>
+      <span style="--x:14%;--s:2px;--d:12s;--l:-9s"></span>
+      <span style="--x:23%;--s:4px;--d:18s;--l:-6s"></span>
+      <span style="--x:34%;--s:2px;--d:13s;--l:-1s"></span>
+      <span style="--x:46%;--s:3px;--d:16s;--l:-11s"></span>
+      <span style="--x:58%;--s:2px;--d:14s;--l:-5s"></span>
+      <span style="--x:68%;--s:4px;--d:19s;--l:-8s"></span>
+      <span style="--x:77%;--s:3px;--d:12s;--l:-2s"></span>
+      <span style="--x:86%;--s:2px;--d:17s;--l:-13s"></span>
+      <span style="--x:94%;--s:3px;--d:15s;--l:-7s"></span>
+    </div>
+    <div class="ls-scene left" aria-hidden="true">
+      <svg viewBox="0 0 560 320" fill="none" stroke="#E8D4F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="0" y1="300" x2="560" y2="300"></line>
+        <path d="M20 300V60M110 300V60M200 300V60"></path>
+        <path d="M20 60H200M20 120H200M20 190H200M20 250H200"></path>
+        <rect x="30" y="76" width="30" height="40"></rect>
+        <rect x="68" y="90" width="34" height="26"></rect>
+        <rect x="120" y="72" width="40" height="44"></rect>
+        <rect x="30" y="146" width="44" height="40"></rect>
+        <rect x="130" y="158" width="32" height="28"></rect>
+        <rect x="48" y="214" width="36" height="32"></rect>
+        <rect x="118" y="206" width="44" height="40"></rect>
+        <path d="M230 300V100M320 300V100M410 300V100"></path>
+        <path d="M230 100H410M230 170H410M230 235H410"></path>
+        <rect x="242" y="124" width="38" height="42"></rect>
+        <rect x="334" y="136" width="36" height="30"></rect>
+        <rect x="250" y="196" width="40" height="36"></rect>
+        <rect x="340" y="190" width="30" height="42"></rect>
+        <path d="M472 170V285M430 285H472"></path>
+        <rect x="430" y="252" width="38" height="31"></rect>
+        <rect x="472" y="225" width="72" height="55" rx="6"></rect>
+        <path d="M492 225V185H538V225M486 185H544"></path>
+        <circle cx="492" cy="290" r="10"></circle>
+        <circle cx="528" cy="290" r="10"></circle>
       </svg>
     </div>
-    <div class="ls-illustration right" aria-hidden="true">
-      <svg viewBox="0 0 220 160" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#E8D4F7" stroke-width="2.5">
-        <rect x="10" y="60" width="110" height="50" rx="4"></rect>
-        <path d="M120 75 h45 l25 25 v20 h-70 z"></path>
-        <circle cx="45" cy="120" r="14"></circle>
-        <circle cx="150" cy="120" r="14"></circle>
-        <line x1="130" y1="60" x2="130" y2="10"></line>
-        <line x1="90" y1="60" x2="90" y2="10"></line>
-        <path d="M90 10 h40" stroke-linecap="round"></path>
-        <path d="M100 30 h20" stroke-linecap="round"></path>
+    <div class="ls-scene right" aria-hidden="true">
+      <svg viewBox="0 0 560 320" fill="none" stroke="#E8D4F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="0" y1="300" x2="560" y2="300"></line>
+        <rect x="300" y="70" width="260" height="230"></rect>
+        <path d="M300 100H560"></path>
+        <rect x="325" y="150" width="90" height="150"></rect>
+        <rect x="445" y="150" width="90" height="150"></rect>
+        <path d="M325 180H415M325 210H415M325 240H415M325 270H415M445 180H535M445 210H535M445 240H535M445 270H535"></path>
+        <rect x="110" y="150" width="180" height="125"></rect>
+        <path d="M100 275H298"></path>
+        <circle cx="220" cy="288" r="12"></circle>
+        <circle cx="258" cy="288" r="12"></circle>
+        <path d="M110 275V190H70L40 232V275Z"></path>
+        <path d="M72 200L52 228H100V200Z"></path>
+        <circle cx="75" cy="288" r="12"></circle>
+        <path d="M294 150V275"></path>
       </svg>
     </div>
     <div class="ls-content">
-        <img src="LOGO_SCM.png" alt="Logo SCM" class="ls-logo">
-        <h1 class="ls-title">Dashboard <span class="grad">Utama</span> — Operasional</h1>
-        <p class="ls-subtitle">Monitoring • Productivity • Analisa • Optimasi</p>
-        <div class="ls-spinner" aria-hidden="true"></div>
-        <p class="ls-text">Memuat data tunggu ya...</p>
-        <div class="ls-progress-wrap">
-          <div class="ls-progress-track">
-            <div class="ls-progress-bar" id="loadingProgressBar"></div>
-          </div>
-          <div class="ls-progress-pct" id="loadingProgressPct">0%</div>
+      <img src="LOGO_SCM.png" alt="Logo SCM" class="ls-logo">
+      <h1 class="ls-title">Dashboard <span class="grad">Utama</span> — Operasional</h1>
+      <div class="ls-rule"></div>
+      <p class="ls-subtitle">Monitoring • Productivity • Analisa • Optimasi</p>
+      <div class="ls-spinner" aria-hidden="true"><span class="ls-core"></span></div>
+      <div class="ls-progress">
+        <div class="ls-progress-head">
+          <span class="ls-text">Memuat data tunggu ya...</span>
+          <span class="ls-progress-pct" id="loadingProgressPct">0%</span>
+        </div>
+        <div class="ls-progress-track">
+          <div class="ls-progress-bar" id="loadingProgressBar"></div>
         </div>
       </div>
+    </div>
     <div class="ls-footer">
       <div class="ls-footer-title">Kawan Lama Distribution Center Sidoarjo</div>
       <div class="ls-footer-sub">Bring value for a better life</div>
